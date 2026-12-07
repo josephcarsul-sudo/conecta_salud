@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conecta Salud+ | Plataforma HealthTech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       REGLA DE COLOR 60-30-10 ESTRICTA
+       - 60% Dominante: #F8FAFC (fondo y tarjetas)
+       - 30% Secundario: #0F4C81 (sidebar, header, títulos, íconos de estructura)
+       - 10% Acento: #00B894 (CTAs principales, estado activo, '+', badges)
+       - Texto general: #1E293B
+       ========================================================================= */
+    :root {
+      --dominant: #F8FAFC;
+      --secondary: #0F4C81;
+      --secondary-dark: #0B3A63;
+      --secondary-line: rgba(248, 250, 252, 0.22);
+      --accent: #00B894;
+      --accent-hover: #009E7E;
+      --ink: #1E293B;
+      --ink-muted: #475569;
+      --border: #CBD5E1;
+      --border-soft: #E2E8F0;
+      --sidebar-w: 230px;
+      --header-h: 68px;
+      --radius: 12px;
+      --shadow-card: 0 2px 8px rgba(15, 76, 129, 0.06);
+      --shadow-hover: 0 6px 18px rgba(15, 76, 129, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--dominant);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* =========================================================================
+       APP SHELL GEOMÉTRICO (FIEL A LOS 3 BOCETOS)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Barra Lateral Izquierda (Sidebar) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background-color: var(--secondary);
+      color: var(--dominant);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--secondary-line);
+      z-index: 40;
+      transition: transform 0.25s ease, width 0.25s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 72px;
+    }
+
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .help-label {
+      display: none;
+    }
+
+    .sidebar.collapsed .nav-item {
+      justify-content: center;
+      padding: 16px 8px;
+    }
+
+    /* Celda superior izquierda (68px): Ícono circular de menú hamburguesa */
+    .sidebar-top {
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--secondary-line);
+      flex-shrink: 0;
+    }
+
+    .hamburger-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--dominant);
+      background: transparent;
+      color: var(--dominant);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .hamburger-circle:hover {
+      background-color: rgba(248, 250, 252, 0.14);
+      border-color: var(--accent);
+    }
+
+    /* Bloque de opciones apiladas con divisores horizontales */
+    .sidebar-nav {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--secondary-line);
+      color: var(--dominant);
+      padding: 16px 20px;
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      transition: background-color 0.2s;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(248, 250, 252, 0.1);
+    }
+
+    .nav-item.active {
+      background-color: rgba(248, 250, 252, 0.14);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background-color: var(--accent);
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    /* Zona inferior fija: (?) Ayuda */
+    .sidebar-footer {
+      border-top: 1px solid var(--secondary-line);
+      padding: 18px 12px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .help-btn {
+      background: transparent;
+      border: none;
+      color: var(--dominant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 10px;
+      transition: background-color 0.2s;
+    }
+
+    .help-btn:hover {
+      background-color: rgba(248, 250, 252, 0.12);
+    }
+
+    .help-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--dominant);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .help-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    /* Contenedor Derecho (Header + Main) */
+    .main-wrapper {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: margin-left 0.25s ease;
+    }
+
+    .sidebar.collapsed ~ .main-wrapper {
+      margin-left: 72px;
+    }
+
+    /* Barra Superior (Header de 68px) */
+    .top-header {
+      position: sticky;
+      top: 0;
+      height: var(--header-h);
+      background-color: var(--secondary);
+      color: var(--dominant);
+      border-bottom: 1px solid var(--secondary-line);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 24px;
+      z-index: 30;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-menu-trigger {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--dominant);
+      background: transparent;
+      color: var(--dominant);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--dominant);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      justify-self: center;
+    }
+
+    .brand-plus {
+      color: var(--accent);
+      font-size: 1.75rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .header-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    /* Selector tipo cápsula Vista Paciente / Vista Médico */
+    .role-pill {
+      display: inline-flex;
+      background-color: rgba(248, 250, 252, 0.14);
+      border: 1px solid var(--secondary-line);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: rgba(248, 250, 252, 0.85);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .role-btn.active {
+      background-color: var(--accent);
+      color: var(--dominant);
+    }
+
+    /* Área de Trabajo Principal (#F8FAFC) */
+    .content-area {
+      flex: 1;
+      padding: 28px 32px 48px;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--secondary);
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* =========================================================================
+       COMPONENTES COMUNES (TARJETAS, BOTONES, BADGES, INPUTS)
+       ========================================================================= */
+    .card-surface {
+      background-color: var(--dominant);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--dominant);
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-accent:active {
+      transform: scale(0.99);
+    }
+
+    .btn-outline {
+      background-color: var(--dominant);
+      color: var(--secondary);
+      border: 1.5px solid var(--secondary);
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--secondary);
+      color: var(--dominant);
+    }
+
+    .badge-accent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--accent);
+      color: var(--dominant);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(15, 76, 129, 0.1);
+      color: var(--secondary);
+      border: 1px solid rgba(15, 76, 129, 0.22);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    /* =========================================================================
+       PANTALLA 1: RESERVAR CITA (FIEL AL BOCETO 3 - CAMPOS VERTICALES ANCHOS)
+       ========================================================================= */
+    .booking-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 30px;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--dominant);
+      color: var(--ink);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Calendario mensual + Horarios */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 4px;
+    }
+
+    .calendar-box {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background-color: var(--dominant);
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-month-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--secondary);
+      text-transform: capitalize;
+    }
+
+    .cal-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--dominant);
+      color: var(--secondary);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .cal-nav-btn:hover {
+      background-color: rgba(15, 76, 129, 0.08);
+    }
+
+    .cal-weekdays,
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      padding: 6px 0;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cal-day:hover:not(:disabled) {
+      background-color: rgba(15, 76, 129, 0.1);
+      color: var(--secondary);
+    }
+
+    .cal-day.selected {
+      background-color: var(--accent);
+      color: var(--dominant);
+    }
+
+    .cal-day:disabled {
+      color: #94A3B8;
+      cursor: not-allowed;
+    }
+
+    .slots-box {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slots-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .slot-btn {
+      padding: 9px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--dominant);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .slot-btn:hover {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    .slot-btn.selected {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--dominant);
+    }
+
+    .form-error {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--secondary);
+      background-color: rgba(15, 76, 129, 0.06);
+      color: var(--secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    /* =========================================================================
+       PANTALLA 2: CENTROS DE ATENCIÓN (FIEL AL BOCETO 1 - LISTA VERTICAL ANCHA)
+       ========================================================================= */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .vertical-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .center-row-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 24px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .center-row-card:hover {
+      border-color: var(--secondary);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .center-left-group {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Ícono circular con edificios fiel al boceto 1 */
+    .circle-icon-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid var(--secondary);
+      background-color: rgba(15, 76, 129, 0.06);
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .center-info {
+      min-width: 0;
+    }
+
+    .center-address {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 4px;
+    }
+
+    .center-hours {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .center-specs {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .center-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .center-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       PANTALLA 3: PACIENTES REGISTRADOS (FIEL AL BOCETO 2 - LISTA VERTICAL ANCHA)
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--secondary);
+      margin-top: 2px;
+    }
+
+    .patient-search-bar {
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .patient-row-card {
+      display: grid;
+      grid-template-columns: minmax(210px, 1.2fr) minmax(110px, 0.7fr) minmax(180px, 1.2fr) auto auto;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .patient-row-card:hover {
+      border-color: var(--secondary);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .patient-identity {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .patient-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .patient-age {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .patient-col-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      display: block;
+    }
+
+    .patient-col-val {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .patient-dni-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       VISTAS COMPLEMENTARIAS (INICIO, MIS CITAS, PERFIL)
+       ========================================================================= */
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .action-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .action-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    .action-card p {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================================
+       MODALES Y DRAWER LATERAL DE HISTORIA CLÍNICA
+       ========================================================================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(30, 41, 59, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--dominant);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(15, 76, 129, 0.2);
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal-header {
+      background-color: var(--secondary);
+      color: var(--dominant);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .close-x {
+      background: transparent;
+      border: none;
+      color: var(--dominant);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+
+    .modal-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.9rem;
+    }
+
+    .code-banner {
+      background-color: rgba(15, 76, 129, 0.06);
+      border: 1.5px solid rgba(15, 76, 129, 0.2);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .code-banner strong {
+      display: block;
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      margin-top: 2px;
+    }
+
+    /* Drawer lateral Historia Clínica */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(30, 41, 59, 0.5);
+      display: none;
+      justify-content: flex-end;
+      z-index: 65;
+    }
+
+    .drawer-overlay.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 500px;
+      height: 100%;
+      background-color: var(--dominant);
+      border-left: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -10px 0 30px rgba(15, 76, 129, 0.16);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .note-card {
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background-color: var(--dominant);
+    }
+
+    .note-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+    }
+
+    .note-meta strong {
+      color: var(--secondary);
+    }
+
+    /* Backdrop móvil para sidebar */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 41, 59, 0.45);
+      z-index: 35;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* =========================================================================
+       RESPONSIVIDAD (TABLET Y MÓVIL)
+       ========================================================================= */
+    @media (max-width: 960px) {
+      .patient-row-card {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .patient-identity {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 250px !important;
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .sidebar.collapsed .nav-label,
+      .sidebar.collapsed .help-label {
+        display: inline;
+      }
+      .main-wrapper,
+      .sidebar.collapsed ~ .main-wrapper {
+        margin-left: 0;
+      }
+      .mobile-menu-trigger {
+        display: flex;
+      }
+      .top-header {
+        padding: 0 14px;
+        grid-template-columns: auto 1fr auto;
+        gap: 8px;
+      }
+      .brand-title {
+        font-size: 1.05rem;
+        letter-spacing: 0.04em;
+      }
+      .role-btn {
+        padding: 5px 8px;
+        font-size: 0.72rem;
+      }
+      .content-area {
+        padding: 20px 14px 36px;
+      }
+      .booking-container {
+        padding: 20px 16px;
+      }
+      .form-row-2,
+      .schedule-grid,
+      .filter-bar,
+      .kpi-grid,
+      .welcome-grid {
+        grid-template-columns: 1fr;
+      }
+      .center-row-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .center-actions {
+        width: 100%;
+        align-items: flex-start;
+      }
+      .center-btn-row {
+        width: 100%;
+      }
+      .center-btn-row button {
+        flex: 1;
+      }
+      .patient-row-card {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Backdrop para móvil -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+
+    <!-- =================================================================== -->
+    <!-- BARRA LATERAL IZQUIERDA (30% Secundario: #0F4C81)                   -->
+    <!-- =================================================================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Menú lateral">
+      <!-- Celda superior izquierda (68px): Ícono circular ☰ -->
+      <div class="sidebar-top">
+        <button type="button" class="hamburger-circle" onclick="toggleSidebar()" aria-label="Colapsar o expandir menú">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Menú dinámico según rol (Paciente o Médico) -->
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <!-- Zona inferior fija: (?) Ayuda -->
+      <div class="sidebar-footer">
+        <button type="button" class="help-btn" onclick="openModal('help-modal')">
+          <span class="help-circle">?</span>
+          <span class="help-label">Ayuda</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- CONTENEDOR PRINCIPAL (HEADER + CONTENIDO)                           -->
+    <!-- =================================================================== -->
+    <div class="main-wrapper">
+      <!-- Barra Superior (68px, #0F4C81) -->
+      <header class="top-header">
+        <div class="header-left">
+          <button type="button" class="mobile-menu-trigger" onclick="openMobileSidebar()" aria-label="Abrir menú">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="brand-title">
+          CONECTA SALUD<span class="brand-plus">+</span>
+        </div>
+
+        <div class="header-right">
+          <div class="role-pill" role="tablist" aria-label="Cambiar vista">
+            <button type="button" id="role-patient-btn" class="role-btn active" onclick="switchRole('patient')">Vista Paciente</button>
+            <button type="button" id="role-doctor-btn" class="role-btn" onclick="switchRole('doctor')">Vista Médico</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Área de Trabajo (#F8FAFC) -->
+      <main class="content-area">
+
+        <!-- =============================================================== -->
+        <!-- PANTALLA 1: RESERVAR CITA (BOCETO 3 - VISTA PACIENTE)           -->
+        <!-- =============================================================== -->
+        <section id="view-reservar" class="view-section">
+          <div class="section-header">
+            <h1 class="section-title">Reservar Cita</h1>
+            <p class="section-subtitle">Completa tus datos personales, selecciona tu sede y confirma tu horario de atención.</p>
+          </div>
+
+          <form id="booking-form" class="card-surface booking-container" onsubmit="handleBookingSubmit(event)" novalidate>
+            <div class="form-stack">
+              <!-- Los 4 campos exactos del Boceto 3 en orden vertical -->
+              <div class="form-group">
+                <label class="form-label" for="input-name">Nombres y apellidos</label>
+                <input id="input-name" class="form-input" type="text" placeholder="Ej. Andrea Morales Quispe" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="input-dni">DNI</label>
+                <input id="input-dni" class="form-input" type="text" maxlength="8" inputmode="numeric" placeholder="Ingresa 8 dígitos" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="input-phone">Número telefónico</label>
+                <input id="input-phone" class="form-input" type="tel" maxlength="12" placeholder="Ej. 987 654 321" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="input-center">Centro de salud</label>
+                <select id="input-center" class="form-select">
+                  <!-- Opciones pobladas dinámicamente con las 3 sedes exactas del boceto -->
+                </select>
+              </div>
+
+              <!-- Especialidad y Médico -->
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="input-specialty">Especialidad médica</label>
+                  <select id="input-specialty" class="form-select" onchange="populateDoctors()">
+                    <option value="Medicina General">Medicina General</option>
+                    <option value="Cardiología">Cardiología</option>
+                    <option value="Pediatría">Pediatría</option>
+                    <option value="Dermatología">Dermatología</option>
+                    <option value="Traumatología">Traumatología</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="input-doctor">Médico disponible</label>
+                  <select id="input-doctor" class="form-select"></select>
+                </div>
+              </div>
+
+              <!-- Fecha de atención y Horarios disponibles -->
+              <div class="form-group">
+                <span class="form-label">Fecha de atención y Horarios disponibles</span>
+                <div class="schedule-grid">
+                  <div class="calendar-box">
+                    <div class="cal-header">
+                      <button type="button" class="cal-nav-btn" onclick="changeMonth(-1)" aria-label="Mes anterior">&lsaquo;</button>
+                      <span id="cal-month-label" class="cal-month-label">Diciembre 2026</span>
+                      <button type="button" class="cal-nav-btn" onclick="changeMonth(1)" aria-label="Mes siguiente">&rsaquo;</button>
+                    </div>
+                    <div class="cal-weekdays">
+                      <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
+                    </div>
+                    <div id="cal-days" class="cal-days"></div>
+                  </div>
+
+                  <div class="slots-box">
+                    <div>
+                      <p class="slots-title">Horarios disponibles</p>
+                      <div id="slots-grid" class="slots-grid"></div>
+                    </div>
+                    <p style="font-size: 0.78rem; color: var(--ink-muted);">
+                      Selección actual: <strong id="selected-datetime-text" style="color: var(--secondary);">08 Dic 2026 · 09:00 a.m.</strong>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div id="booking-error" class="form-error"></div>
+
+              <button type="submit" class="btn-accent" style="width: 100%; padding: 14px;">
+                Confirmar Cita
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- PANTALLA 2: CENTROS DE ATENCIÓN (BOCETO 1 - VISTA PACIENTE)     -->
+        <!-- =============================================================== -->
+        <section id="view-centros" class="view-section">
+          <div class="section-header">
+            <h1 class="section-title">Centros de Atención</h1>
+            <p class="section-subtitle">Selecciona la sede más cercana para ver detalles o agendar tu cita directamente.</p>
+          </div>
+
+          <div class="card-surface filter-bar">
+            <input id="center-search" class="form-input" type="text" placeholder="Buscar por dirección o distrito..." oninput="renderCenters()" />
+            <select id="center-district" class="form-select" onchange="renderCenters()">
+              <option value="Todos">Distrito: Todos</option>
+              <option value="San Miguel">San Miguel</option>
+              <option value="Jesús María">Jesús María</option>
+              <option value="SMP">SMP</option>
+            </select>
+            <select id="center-specialty" class="form-select" onchange="renderCenters()">
+              <option value="Todas">Especialidad: Todas</option>
+              <option value="Medicina General">Medicina General</option>
+              <option value="Cardiología">Cardiología</option>
+              <option value="Pediatría">Pediatría</option>
+              <option value="Dermatología">Dermatología</option>
+              <option value="Traumatología">Traumatología</option>
+            </select>
+          </div>
+
+          <!-- Lista vertical de tarjetas rectangulares anchas (fiel al Boceto 1) -->
+          <div id="centers-list" class="vertical-cards-list"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- PANTALLA 3: PACIENTES REGISTRADOS (BOCETO 2 - VISTA MÉDICO)     -->
+        <!-- =============================================================== -->
+        <section id="view-pacientes" class="view-section">
+          <div class="section-header">
+            <h1 class="section-title">Pacientes Registrados</h1>
+            <p class="section-subtitle">Panel clínico de pacientes activos, seguimiento e historias clínicas.</p>
+          </div>
+
+          <!-- Métricas rápidas -->
+          <div class="kpi-grid">
+            <div class="card-surface kpi-card">
+              <div>
+                <p class="kpi-label">Citas del día</p>
+                <p id="kpi-citas" class="kpi-value">5</p>
+              </div>
+              <span class="badge-accent"><span class="badge-dot"></span>Hoy</span>
+            </div>
+            <div class="card-surface kpi-card">
+              <div>
+                <p class="kpi-label">Total de pacientes</p>
+                <p id="kpi-total" class="kpi-value">3</p>
+              </div>
+              <span class="badge-secondary">Registrados</span>
+            </div>
+            <div class="card-surface kpi-card">
+              <div>
+                <p class="kpi-label">En seguimiento</p>
+                <p id="kpi-seguimiento" class="kpi-value">2</p>
+              </div>
+              <span class="badge-accent"><span class="badge-dot"></span>Activos</span>
+            </div>
+          </div>
+
+          <!-- Barra de búsqueda por nombre o DNI -->
+          <div class="card-surface patient-search-bar">
+            <input id="patient-search" class="form-input" type="text" placeholder="Buscar paciente por nombre o DNI..." oninput="renderPatients()" />
+          </div>
+
+          <!-- Lista vertical de tarjetas rectangulares anchas (fiel al Boceto 2) -->
+          <div id="patients-list" class="vertical-cards-list"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VISTAS COMPLEMENTARIAS DEL MENÚ LATERAL                         -->
+        <!-- =============================================================== -->
+        <!-- Inicio Paciente -->
+        <section id="view-inicio-paciente" class="view-section">
+          <div class="section-header">
+            <h1 class="section-title">Bienvenido a Conecta Salud+</h1>
+            <p class="section-subtitle">Gestiona tus citas médicas y encuentra tu centro de atención más cercano.</p>
+          </div>
+          <div class="welcome-grid">
+            <div class="card-surface action-card">
+              <div>
+                <h3>Reservar nueva cita</h3>
+                <p style="margin-top: 6px;">Elige especialidad, médico disponible, fecha y horario en pocos pasos.</p>
+              </div>
+              <div>
+                <button type="button" class="btn-accent" onclick="navigateTo('reservar')">Ir a Reservar cita</button>
+              </div>
+            </div>
+            <div class="card-surface action-card">
+              <div>
+                <h3>Centros de Atención</h3>
+                <p style="margin-top: 6px;">Consulta direcciones y horarios de nuestras sedes en San Miguel, Jesús María y SMP.</p>
+              </div>
+              <div>
+                <button type="button" class="btn-outline" onclick="navigateTo('centros')">Ver Centros de Atención</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inicio Médico -->
+        <section id="view-inicio-medico" class="view-section">
+          <div class="section-header">
+            <h1 class="section-title">Resumen de Agenda Médica</h1>
+            <p class="section-subtitle">Dra. Valeria Mendoza · Medicina Interna (CMP 58412)</p>
+          </div>
+          <div class="card-surface action-card">
+            <div>
+              <h3>Pacientes programados hoy</h3>
+              <p style="margin-top: 6px;">Tienes consultas activas y pacientes en seguimiento listos para revisión de historia clínica.</p>
+            </div>
+            <div>
+              <button type="button" class="btn-accent" onclick="navigateTo('pacientes')">Abrir Pacientes Registrados</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mis Citas -->
+        <section id="view-mis-citas" class="view-section">
+          <div class="section-header">
+            <h1 class="section-title">Mis Citas</h1>
+            <p class="section-subtitle">Historial de citas confirmadas y próximas atenciones.</p>
+          </div>
+          <div id="my-appointments-list" class="vertical-cards-list"></div>
+        </section>
+
+        <!-- Perfil -->
+        <section id="view-perfil" class="view-section">
+          <div class="section-header">
+            <h1 class="section-title">Mi Perfil</h1>
+            <p class="section-subtitle">Mantén actualizados tus datos de contacto como paciente.</p>
+          </div>
+          <form class="card-surface booking-container" onsubmit="handleSaveProfile(event)">
+            <div class="form-stack">
+              <div class="form-group">
+                <label class="form-label" for="prof-name">Nombres y apellidos</label>
+                <input id="prof-name" class="form-input" type="text" value="Valentín Tuesta" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-dni">DNI</label>
+                <input id="prof-dni" class="form-input" type="text" maxlength="8" value="74829104" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-phone">Número telefónico</label>
+                <input id="prof-phone" class="form-input" type="tel" value="984 321 109" required />
+              </div>
+              <div id="profile-saved-msg" style="display:none; color: var(--accent); font-weight: 700; font-size: 0.88rem;">
+                Datos actualizados correctamente.
+              </div>
+              <button type="submit" class="btn-accent">Guardar cambios</button>
+            </div>
+          </form>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CONFIRMACIÓN DE CITA                                            -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="overlay" onclick="if(event.target===this) closeModal('confirm-modal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Cita Confirmada</h3>
+        <button type="button" class="close-x" onclick="closeModal('confirm-modal')" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="code-banner">
+          <span style="font-size: 0.75rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase;">Código de Reserva</span>
+          <strong id="modal-code">CS-2026-4812</strong>
+        </div>
+        <div id="modal-summary"></div>
+        <div style="display: flex; gap: 10px; margin-top: 6px;">
+          <button type="button" class="btn-outline" style="flex:1;" onclick="closeModal('confirm-modal'); navigateTo('mis-citas')">Ver Mis citas</button>
+          <button type="button" class="btn-accent" style="flex:1;" onclick="closeModal('confirm-modal')">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: DETALLES DEL CENTRO DE ATENCIÓN                                 -->
+  <!-- ===================================================================== -->
+  <div id="center-modal" class="overlay" onclick="if(event.target===this) closeModal('center-modal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="center-modal-title">Detalles de la Sede</h3>
+        <button type="button" class="close-x" onclick="closeModal('center-modal')" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="center-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CENTRO DE AYUDA                                                 -->
+  <!-- ===================================================================== -->
+  <div id="help-modal" class="overlay" onclick="if(event.target===this) closeModal('help-modal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Centro de Ayuda</h3>
+        <button type="button" class="close-x" onclick="closeModal('help-modal')" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="note-card">
+          <p style="font-weight: 700; color: var(--secondary); margin-bottom: 6px;">Teléfonos de Emergencia</p>
+          <p>SAMU (Ambulancias): <strong>106</strong></p>
+          <p>Bomberos: <strong>116</strong></p>
+          <p>Central Conecta Salud+ 24h: <strong>(01) 640-2026</strong></p>
+        </div>
+        <div class="note-card">
+          <p style="font-weight: 700; color: var(--secondary); margin-bottom: 6px;">Guía rápida</p>
+          <p>• Usa el menú lateral izquierdo para navegar entre secciones.</p>
+          <p>• Cambia entre <strong>Vista Paciente</strong> y <strong>Vista Médico</strong> en la esquina superior derecha.</p>
+        </div>
+        <button type="button" class="btn-accent" onclick="closeModal('help-modal')">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DRAWER LATERAL: HISTORIA CLÍNICA                                       -->
+  <!-- ===================================================================== -->
+  <div id="history-drawer" class="drawer-overlay" onclick="if(event.target===this) closeHistoryDrawer()">
+    <div class="drawer-panel">
+      <div class="modal-header">
+        <div>
+          <h3 id="drawer-patient-name">Valentín Tuesta</h3>
+          <p id="drawer-patient-meta" style="font-size: 0.78rem; opacity: 0.85; margin-top: 2px;">Edad: 19 · DNI: 74829104</p>
+        </div>
+        <button type="button" class="close-x" onclick="closeHistoryDrawer()" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <div class="note-card">
+          <p style="font-size: 0.75rem; font-weight: 700; color: var(--secondary); text-transform: uppercase;">Antecedentes y Alergias</p>
+          <p id="drawer-antecedentes" style="font-size: 0.88rem; margin-top: 4px;"></p>
+        </div>
+
+        <div>
+          <p style="font-size: 0.78rem; font-weight: 700; color: var(--secondary); text-transform: uppercase; margin-bottom: 8px;">Historial de Consultas</p>
+          <div id="drawer-notes-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+
+        <form onsubmit="handleAddNote(event)" style="border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+          <label class="form-label" for="new-note-input">Agregar nueva nota clínica</label>
+          <textarea id="new-note-input" class="form-textarea" rows="3" placeholder="Escribe evolución, diagnóstico o indicaciones..." required></textarea>
+          <button type="submit" class="btn-accent">Guardar Nota Clínica</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATOS INICIALES (EXACTOS A LOS 3 BOCETOS)
+    // =========================================================================
+    const centers = [
+      {
+        id: 'san-miguel',
+        address: 'Av. La Marina 4053, San Miguel',
+        district: 'San Miguel',
+        hours: 'Atención: las 24 horas',
+        phone: '(01) 578-4053',
+        specialties: ['Medicina General', 'Cardiología', 'Pediatría', 'Traumatología']
+      },
+      {
+        id: 'jesus-maria',
+        address: 'Av. Arnaldo Márquez 1053, Jesús María',
+        district: 'Jesús María',
+        hours: 'Atención: 9:00 a.m. - 23:00 p.m.',
+        phone: '(01) 463-1053',
+        specialties: ['Medicina General', 'Dermatología', 'Pediatría']
+      },
+      {
+        id: 'smp',
+        address: 'Av. Túpac Amaru 1508, SMP',
+        district: 'SMP',
+        hours: 'Atención: 9:00 a.m. - 22:00 p.m.',
+        phone: '(01) 534-1508',
+        specialties: ['Medicina General', 'Cardiología', 'Traumatología']
+      }
+    ];
+
+    const doctorsMap = {
+      'Medicina General': ['Dra. Valeria Mendoza', 'Dr. Javier Castillo'],
+      'Cardiología': ['Dr. Ricardo Salgado', 'Dra. Elena Ríos'],
+      'Pediatría': ['Dra. Claudia Herrera', 'Dr. Marco Benítez'],
+      'Dermatología': ['Dra. Patricia Luna', 'Dr. Andrés Navarro'],
+      'Traumatología': ['Dr. Fernando Paredes', 'Dr. Luis Cabrera']
+    };
+
+    const patients = [
+      {
+        id: 'p1',
+        name: 'Valentín Tuesta',
+        age: 19,
+        dni: '74829104',
+        reason: 'Control preventivo anual',
+        status: 'Activo',
+        antecedentes: 'Sin alergias conocidas. Vacunación completa.',
+        notes: [
+          { date: '05 Dic 2026', doctor: 'Dra. Valeria Mendoza', text: 'Evaluación general normal. PA 118/75 mmHg. Se recomienda control en 6 meses.' }
+        ]
+      },
+      {
+        id: 'p2',
+        name: 'Mónica Galindo',
+        age: 26,
+        dni: '71938452',
+        reason: 'Seguimiento cardiológico',
+        status: 'En seguimiento',
+        antecedentes: 'Alergia a penicilina. Antecedente familiar de hipertensión.',
+        notes: [
+          { date: '04 Dic 2026', doctor: 'Dr. Ricardo Salgado', text: 'Electrocardiograma sin alteraciones agudas. Continuar monitoreo semanal.' }
+        ]
+      },
+      {
+        id: 'p3',
+        name: 'Benito Camelo',
+        age: 44,
+        dni: '42819376',
+        reason: 'Consulta medicina general',
+        status: 'Alta reciente',
+        antecedentes: 'Sin antecedentes quirúrgicos. Dieta baja en sodio.',
+        notes: [
+          { date: '02 Dic 2026', doctor: 'Dr. Javier Castillo', text: 'Resolución completa de cuadro respiratorio leve. Se otorga alta médica.' }
+        ]
+      }
+    ];
+
+    const appointments = [
+      {
+        code: 'CS-2026-3109',
+        name: 'Valentín Tuesta',
+        center: 'Av. La Marina 4053, San Miguel',
+        specialty: 'Medicina General',
+        doctor: 'Dra. Valeria Mendoza',
+        date: '09 Dic 2026',
+        time: '10:30 a.m.',
+        status: 'Confirmada'
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    let currentRole = 'patient'; // 'patient' | 'doctor'
+    let currentView = 'centros'; // Inicia en Centros de Atención (Boceto 1)
+    let calYear = 2026;
+    let calMonth = 11; // Diciembre 2026
+    let selectedDate = '2026-12-08';
+    let selectedSlot = '09:00 a.m.';
+    let activePatientId = null;
+    let citasHoy = 5;
+
+    const timeSlots = ['09:00 a.m.', '10:30 a.m.', '12:00 p.m.', '03:00 p.m.', '04:30 p.m.', '06:00 p.m.'];
+    const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+    // =========================================================================
+    // NAVEGACIÓN Y SIDEBAR (EXACTO A LOS BOCETOS)
+    // =========================================================================
+    const patientMenuItems = [
+      { id: 'inicio-paciente', label: 'Inicio', icon: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
+      { id: 'reservar', label: 'Reservar cita', icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' },
+      { id: 'mis-citas', label: 'Mis citas', icon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
+      { id: 'perfil', label: 'Perfil', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>' },
+      { id: 'centros', label: 'Centros de Atención', icon: '<path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/>' }
+    ];
+
+    const doctorMenuItems = [
+      { id: 'inicio-medico', label: 'Inicio', icon: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
+      { id: 'pacientes', label: 'Pacientes Registrados', icon: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><path d="M19 8v6"/><path d="M22 11h-6"/>' }
+    ];
+
+    function renderSidebarMenu() {
+      const nav = document.getElementById('sidebar-nav');
+      const items = currentRole === 'patient' ? patientMenuItems : doctorMenuItems;
+      nav.innerHTML = items.map(item => `
+        <button type="button" class="nav-item ${currentView === item.id ? 'active' : ''}" onclick="navigateTo('${item.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg>
+          <span class="nav-label">${item.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function switchRole(role) {
+      currentRole = role;
+      document.getElementById('role-patient-btn').classList.toggle('active', role === 'patient');
+      document.getElementById('role-doctor-btn').classList.toggle('active', role === 'doctor');
+      if (role === 'patient') {
+        navigateTo('reservar');
+      } else {
+        navigateTo('pacientes');
+      }
+    }
+
+    function navigateTo(viewId) {
+      currentView = viewId;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+      renderSidebarMenu();
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      if (window.innerWidth <= 768) {
+        closeMobileSidebar();
+      } else {
+        sidebar.classList.toggle('collapsed');
+      }
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.add('mobile-open');
+      document.getElementById('sidebar-backdrop').classList.add('open');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('mobile-open');
+      document.getElementById('sidebar-backdrop').classList.remove('open');
+    }
+
+    // =========================================================================
+    // PANTALLA 1: RESERVAR CITA
+    // =========================================================================
+    function populateCentersSelect() {
+      const sel = document.getElementById('input-center');
+      sel.innerHTML = centers.map(c => `<option value="${c.id}">${c.address}</option>`).join('');
+    }
+
+    function populateDoctors() {
+      const spec = document.getElementById('input-specialty').value;
+      const docs = doctorsMap[spec] || [];
+      document.getElementById('input-doctor').innerHTML = docs.map(d => `<option value="${d}">${d}</option>`).join('');
+    }
+
+    function renderCalendar() {
+      document.getElementById('cal-month-label').textContent = `${monthNames[calMonth]} ${calYear}`;
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const offset = firstDay === 0 ? 6 : firstDay - 1;
+      const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < offset; i++) html += '<span></span>';
+      for (let d = 1; d <= totalDays; d++) {
+        const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isPast = calYear === 2026 && calMonth === 11 && d < 7;
+        html += `<button type="button" class="cal-day ${dateStr === selectedDate ? 'selected' : ''}" ${isPast ? 'disabled' : ''} onclick="selectDate('${dateStr}')">${d}</button>`;
+      }
+      document.getElementById('cal-days').innerHTML = html;
+    }
+
+    function changeMonth(delta) {
+      let m = calMonth + delta;
+      let y = calYear;
+      if (m > 11) { m = 0; y++; }
+      if (m < 0) { m = 11; y--; }
+      if (y < 2026 || (y === 2026 && m < 11)) return;
+      calMonth = m;
+      calYear = y;
+      renderCalendar();
+    }
+
+    function selectDate(dateStr) {
+      selectedDate = dateStr;
+      renderCalendar();
+      updateSelectedDateTimeLabel();
+    }
+
+    function renderSlots() {
+      document.getElementById('slots-grid').innerHTML = timeSlots.map(slot => `
+        <button type="button" class="slot-btn ${slot === selectedSlot ? 'selected' : ''}" onclick="selectSlot('${slot}')">${slot}</button>
+      `).join('');
+    }
+
+    function selectSlot(slot) {
+      selectedSlot = slot;
+      renderSlots();
+      updateSelectedDateTimeLabel();
+    }
+
+    function formatDateText(dateStr) {
+      const [y, m, d] = dateStr.split('-');
+      return `${d} ${monthNames[parseInt(m, 10) - 1].slice(0, 3)} ${y}`;
+    }
+
+    function updateSelectedDateTimeLabel() {
+      document.getElementById('selected-datetime-text').textContent = `${formatDateText(selectedDate)} · ${selectedSlot}`;
+    }
+
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('input-name').value.trim();
+      const dni = document.getElementById('input-dni').value.trim();
+      const phone = document.getElementById('input-phone').value.trim();
+      const centerId = document.getElementById('input-center').value;
+      const specialty = document.getElementById('input-specialty').value;
+      const doctor = document.getElementById('input-doctor').value;
+      const err = document.getElementById('booking-error');
+
+      if (name.length < 3) {
+        err.textContent = 'Por favor ingresa tus nombres y apellidos completos.';
+        err.classList.add('visible');
+        return;
+      }
+      if (!/^\d{8}$/.test(dni)) {
+        err.textContent = 'El DNI debe tener exactamente 8 dígitos numéricos.';
+        err.classList.add('visible');
+        return;
+      }
+      if (phone.length < 7) {
+        err.textContent = 'Por favor ingresa un número telefónico válido.';
+        err.classList.add('visible');
+        return;
+      }
+      err.classList.remove('visible');
+
+      const center = centers.find(c => c.id === centerId) || centers[0];
+      const code = `CS-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      const dateLabel = formatDateText(selectedDate);
+
+      // 1. Guardar en Mis Citas
+      appointments.unshift({
+        code,
+        name,
+        center: center.address,
+        specialty,
+        doctor,
+        date: dateLabel,
+        time: selectedSlot,
+        status: 'Confirmada'
+      });
+      renderMyAppointments();
+
+      // 2. Registrar automáticamente en Pacientes Registrados (Vista Médico)
+      const existing = patients.find(p => p.dni === dni);
+      if (existing) {
+        existing.reason = `${specialty} (${center.district})`;
+        existing.status = 'En seguimiento';
+        existing.notes.unshift({
+          date: dateLabel,
+          doctor,
+          text: `Cita confirmada (${code}) en ${center.address} a las ${selectedSlot}.`
+        });
+      } else {
+        patients.unshift({
+          id: 'p-' + Date.now(),
+          name,
+          age: Math.floor(20 + Math.random() * 30),
+          dni,
+          reason: `${specialty} (${center.district})`,
+          status: 'Activo',
+          antecedentes: `Teléfono de contacto: ${phone}. Por completar en consulta.`,
+          notes: [
+            { date: dateLabel, doctor, text: `Primera cita agendada (${code}) en ${center.address} a las ${selectedSlot}.` }
+          ]
+        });
+      }
+      citasHoy++;
+      renderPatients();
+
+      // 3. Mostrar Modal de Confirmación
+      document.getElementById('modal-code').textContent = code;
+      document.getElementById('modal-summary').innerHTML = `
+        <p><strong>Paciente:</strong> ${name} (DNI: ${dni})</p>
+        <p><strong>Centro:</strong> ${center.address}</p>
+        <p><strong>Especialidad:</strong> ${specialty} — ${doctor}</p>
+        <p><strong>Fecha y hora:</strong> ${dateLabel} · ${selectedSlot}</p>
+      `;
+      openModal('confirm-modal');
+
+      document.getElementById('input-name').value = '';
+      document.getElementById('input-dni').value = '';
+      document.getElementById('input-phone').value = '';
+    }
+
+    // =========================================================================
+    // PANTALLA 2: CENTROS DE ATENCIÓN (BOCETO 1)
+    // =========================================================================
+    function renderCenters() {
+      const q = document.getElementById('center-search').value.toLowerCase().trim();
+      const dist = document.getElementById('center-district').value;
+      const spec = document.getElementById('center-specialty').value;
+
+      const filtered = centers.filter(c => {
+        const matchQ = !q || c.address.toLowerCase().includes(q) || c.district.toLowerCase().includes(q);
+        const matchDist = dist === 'Todos' || c.district === dist;
+        const matchSpec = spec === 'Todas' || c.specialties.includes(spec);
+        return matchQ && matchDist && matchSpec;
+      });
+
+      const list = document.getElementById('centers-list');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card-surface" style="padding: 28px; text-align: center; color: var(--ink-muted);">No se encontraron centros con los filtros aplicados.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => `
+        <article class="card-surface center-row-card">
+          <div class="center-left-group">
+            <div class="circle-icon-badge" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18"></path>
+                <path d="M5 21V7l7-4v18"></path>
+                <path d="M19 21V11l-7-4"></path>
+                <path d="M8.5 9.5h.01M8.5 13h.01M8.5 16.5h.01M15.5 13h.01M15.5 16.5h.01"></path>
+              </svg>
+            </div>
+            <div class="center-info">
+              <h2 class="center-address">${c.address}</h2>
+              <p class="center-hours">${c.hours}</p>
+              <p class="center-specs">Especialidades: ${c.specialties.join(' · ')}</p>
+            </div>
+          </div>
+          <div class="center-actions">
+            <span class="badge-accent"><span class="badge-dot"></span>Abierto ahora</span>
+            <div class="center-btn-row">
+              <button type="button" class="btn-outline" onclick="openCenterDetails('${c.id}')">Detalles</button>
+              <button type="button" class="btn-accent" onclick="bookAtCenter('${c.id}')">Agendar aquí</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openCenterDetails(centerId) {
+      const c = centers.find(item => item.id === centerId);
+      if (!c) return;
+      document.getElementById('center-modal-title').textContent = `Sede ${c.district}`;
+      document.getElementById('center-modal-body').innerHTML = `
+        <p><strong>Dirección:</strong> ${c.address}</p>
+        <p><strong>Horario:</strong> ${c.hours}</p>
+        <p><strong>Teléfono:</strong> ${c.phone}</p>
+        <p><strong>Especialidades:</strong> ${c.specialties.join(', ')}</p>
+        <div style="display: flex; gap: 10px; margin-top: 8px;">
+          <button type="button" class="btn-outline" style="flex:1;" onclick="closeModal('center-modal')">Cerrar</button>
+          <button type="button" class="btn-accent" style="flex:1;" onclick="closeModal('center-modal'); bookAtCenter('${c.id}')">Agendar aquí</button>
+        </div>
+      `;
+      openModal('center-modal');
+    }
+
+    function bookAtCenter(centerId) {
+      document.getElementById('input-center').value = centerId;
+      navigateTo('reservar');
+    }
+
+    // =========================================================================
+    // PANTALLA 3: PACIENTES REGISTRADOS (BOCETO 2)
+    // =========================================================================
+    function renderPatients() {
+      const q = document.getElementById('patient-search').value.toLowerCase().trim();
+      document.getElementById('kpi-citas').textContent = citasHoy;
+      document.getElementById('kpi-total').textContent = patients.length;
+      document.getElementById('kpi-seguimiento').textContent = patients.filter(p => p.status === 'Activo' || p.status === 'En seguimiento').length;
+
+      const filtered = patients.filter(p => !q || p.name.toLowerCase().includes(q) || p.dni.includes(q));
+      const list = document.getElementById('patients-list');
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card-surface" style="padding: 28px; text-align: center; color: var(--ink-muted);">No se encontraron pacientes registrados.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => {
+        const isAccent = p.status === 'Activo' || p.status === 'En seguimiento';
+        return `
+          <article class="card-surface patient-row-card">
+            <div class="patient-identity">
+              <div class="circle-icon-badge" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8.5" r="4"></circle>
+                  <path d="M4.5 20c1.2-3.8 4.1-5.8 7.5-5.8s6.3 2 7.5 5.8"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="patient-name">${p.name}</h2>
+                <p class="patient-age">Edad: ${p.age}</p>
+              </div>
+            </div>
+
+            <div>
+              <span class="patient-col-label">DNI / ID</span>
+              <span class="patient-col-val patient-dni-val">${p.dni}</span>
+            </div>
+
+            <div>
+              <span class="patient-col-label">Última consulta</span>
+              <span class="patient-col-val">${p.reason}</span>
+            </div>
+
+            <div>
+              <span class="${isAccent ? 'badge-accent' : 'badge-secondary'}"><span class="badge-dot"></span>${p.status}</span>
+            </div>
+
+            <div>
+              <button type="button" class="btn-outline" onclick="openHistoryDrawer('${p.id}')">Ver Historia Clínica</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openHistoryDrawer(patientId) {
+      const p = patients.find(item => item.id === patientId);
+      if (!p) return;
+      activePatientId = patientId;
+      document.getElementById('drawer-patient-name').textContent = p.name;
+      document.getElementById('drawer-patient-meta').textContent = `Edad: ${p.age} · DNI: ${p.dni} · Estado: ${p.status}`;
+      document.getElementById('drawer-antecedentes').textContent = p.antecedentes;
+      renderDrawerNotes(p);
+      document.getElementById('history-drawer').classList.add('open');
+    }
+
+    function renderDrawerNotes(p) {
+      document.getElementById('drawer-notes-list').innerHTML = p.notes.map(n => `
+        <div class="note-card">
+          <div class="note-meta">
+            <strong>${n.doctor}</strong>
+            <span style="color: var(--ink-muted);">${n.date}</span>
+          </div>
+          <p style="font-size: 0.88rem;">${n.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function handleAddNote(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-note-input');
+      const text = input.value.trim();
+      if (!text || !activePatientId) return;
+      const p = patients.find(item => item.id === activePatientId);
+      if (!p) return;
+      p.notes.unshift({
+        date: '07 Dic 2026 (Hoy)',
+        doctor: 'Dra. Valeria Mendoza',
+        text
+      });
+      input.value = '';
+      renderDrawerNotes(p);
+    }
+
+    function closeHistoryDrawer() {
+      document.getElementById('history-drawer').classList.remove('open');
+      activePatientId = null;
+    }
+
+    // =========================================================================
+    // MIS CITAS Y PERFIL
+    // =========================================================================
+    function renderMyAppointments() {
+      const list = document.getElementById('my-appointments-list');
+      if (!appointments.length) {
+        list.innerHTML = `<div class="card-surface" style="padding: 28px; text-align: center; color: var(--ink-muted);">No tienes citas registradas.</div>`;
+        return;
+      }
+      list.innerHTML = appointments.map((a, idx) => `
+        <article class="card-surface center-row-card">
+          <div class="center-info">
+            <h3 class="center-address">${a.specialty} — ${a.doctor}</h3>
+            <p class="center-hours">${a.center}</p>
+            <p class="center-specs">Paciente: ${a.name} · Fecha: ${a.date} (${a.time}) · Código: ${a.code}</p>
+          </div>
+          <div class="center-actions">
+            <span class="badge-accent"><span class="badge-dot"></span>${a.status}</span>
+            <button type="button" class="btn-outline" onclick="cancelAppointment(${idx})">Cancelar cita</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function cancelAppointment(idx) {
+      appointments.splice(idx, 1);
+      renderMyAppointments();
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      const msg = document.getElementById('profile-saved-msg');
+      msg.style.display = 'block';
+      setTimeout(() => { msg.style.display = 'none'; }, 2500);
+    }
+
+    // =========================================================================
+    // MODALES E INICIALIZACIÓN
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateCentersSelect();
+      populateDoctors();
+      renderCalendar();
+      renderSlots();
+      updateSelectedDateTimeLabel();
+      renderCenters();
+      renderPatients();
+      renderMyAppointments();
+      navigateTo('centros');
+    });
+  </script>
+</body>
+</html>
